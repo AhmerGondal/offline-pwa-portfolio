@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline Drafting Kit — Portfolio</title>
+  <style>
+    body { margin:0; font:16px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu; background:#0a0f1a; color:#e5e7eb; }
+    header { padding:64px 24px; text-align:center; background: radial-gradient(1200px 400px at 50% -50%, rgba(56,189,248,.15), transparent 60%); }
+    h1 { font-weight:900; letter-spacing:-.03em; margin:0; }
+    p.lead { color:#cbd5e1; max-width:900px; margin:12px auto 0; }
+    main { max-width:1000px; margin: 0 auto; padding: 24px; }
+    section { background:#0d1524; border:1px solid rgba(148,163,184,.2); border-radius:14px; padding:18px 18px 24px; margin:0 0 16px; box-shadow:0 10px 25px rgba(2,6,23,.35); }
+    h2 { margin:0 0 10px; font-weight:800; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; }
+    .card { background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:12px; }
+    code, pre { background:#0b1220; color:#e5e7eb; border:1px solid rgba(255,255,255,.1); border-radius:8px; }
+    pre { padding:12px; overflow:auto; }
+    footer { text-align:center; color:#9ca3af; padding:24px; }
+    a { color:#38bdf8; }
+    .pill { background:rgba(56,189,248,.15); border:1px solid rgba(56,189,248,.5); color:#38bdf8; padding:2px 8px; border-radius:999px; font-size:.7rem; vertical-align:middle; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Offline Drafting Kit <span class="pill">Portfolio</span></h1>
+    <p class="lead">A production-ready offline experience: background sync queue, Service Worker drafts endpoints, and HTML injection for Entry/RT/WT pages. Built with vanilla JS + PHP endpoints.</p>
+  </header>
+  <main>
+    <section>
+      <h2>Highlights</h2>
+      <div class="grid">
+        <div class="card"><strong>Robust queue</strong><br>Outbox stored in IndexedDB with CacheStorage fallback.</div>
+        <div class="card"><strong>Drafts API</strong><br><code>/__sw/drafts</code> &amp; <code>/__sw/wt_drafts</code> expose local data for UI hydration.</div>
+        <div class="card"><strong>Conflict-safe</strong><br>All keys treated as strings to avoid coercion issues.</div>
+        <div class="card"><strong>Portable</strong><br>SW scope at <code>/</code>; works on static hosts and behind PHP.</div>
+        <div class="card"><strong>Background Sync</strong><br>Queue flushes when connectivity returns.</div>
+        <div class="card"><strong>Anonymized</strong><br>Secrets and environment details are redacted for sharing.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Architecture</h2>
+      <pre><code>Browser
+ ├─ webroot/assets/js/offline.js  → registers /sw.js and exposes OGPOffline API
+ └─ webroot/sw.js                 → caches, outbox, drafts endpoints, HTML injection
+Server (PHP)
+ ├─ server/ogp_submit_rt.php      → accepts RT submissions (JSON-friendly)
+ ├─ server/ogp_submit_wt.php      → accepts WT submissions (stub included if not provided)
+ └─ server/ogp_submit_entry.php   → accepts Entry submissions
+      </code></pre>
+    </section>
+
+    <section>
+      <h2>Demo & Usage</h2>
+      <ol>
+        <li>Serve <code>webroot/</code> as your site root. (For quick dev: <code>php -S 127.0.0.1:8080 -t webroot</code>)</li>
+        <li>Ensure PHP endpoints are reachable under <code>/server/*.php</code>.</li>
+        <li>Open <code>http://127.0.0.1:8080/</code>, queue a form, go offline, then back online and flush.</li>
+      </ol>
+      <p>Pair this with the README for deeper configuration and deployment options.</p>
+    </section>
+
+    <section>
+      <h2>Security & Anonymization</h2>
+      <p>All uploaded PHP files were scanned and anonymized (emails, IPs, URLs, obvious credential variables, and token-like strings). Review <code>COMPLIANCE-SANITIZATION.md</code> for the summary and adjust to your org's policy.</p>
+    </section>
+
+    <section>
+      <h2>Changelog</h2>
+      <p><strong>2025-11-16</strong> — Initial portfolio packaging & sanitization.</p>
+    </section>
+  </main>
+  <footer>© 2025 Offline Drafting Kit — public portfolio build.</footer>
+</body>
+</html>

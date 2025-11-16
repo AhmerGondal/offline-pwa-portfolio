@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline Drafting Kit — Demo</title>
+  <link rel="preload" href="/assets/js/offline.js" as="script">
+  <link rel="stylesheet" href="/assets/css/demo.css">
+  <meta name="theme-color" content="#0f172a">
+</head>
+<body>
+  <header class="hero">
+    <h1>Offline Drafting Kit <span class="pill">PWA</span></h1>
+    <p>Queue requests while offline, background-sync when online, and inject local drafts into pages.</p>
+    <div class="badges">
+      <span class="badge">Works Offline</span>
+      <span class="badge">Service Worker</span>
+      <span class="badge">IndexedDB</span>
+      <span class="badge">Background Sync</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>Try the Outbox</h2>
+      <p>Use this fake form to queue a submission; it will be buffered and sent by the Service Worker.</p>
+
+      <form id="demo-form">
+        <label>LeaseID <input name="LeaseID" value="12345"></label>
+        <label>GaugeDate <input name="GaugeDate" value="2025-01-01"></label>
+        <label>Ticket/Comments <input name="comments" value="DEMO-TICKET-001"></label>
+        <button type="submit">Queue</button>
+      </form>
+
+      <div class="status">
+        <div>Outbox count: <span id="outboxCount">?</span></div>
+        <button id="flush">Request flush</button>
+        <button id="clean">Clean old caches</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Drafts Endpoints (SW powered)</h2>
+      <p>Fetch <code>/__sw/drafts?LeaseID=12345&GaugeDate=2025-01-01</code> to list drafts captured locally.</p>
+      <pre class="code"><code>fetch('/__sw/drafts?LeaseID=12345&GaugeDate=2025-01-01')
+  .then(r=>r.json()).then(console.log)</code></pre>
+    </section>
+  </main>
+
+  <script src="/assets/js/offline.js"></script>
+  <script>
+  // Basic integration using OGPOffline API exposed by offline.js
+  (function() { 
+    const form = document.getElementById('demo-form');
+    const outboxCount = document.getElementById('outboxCount');
+    const flushBtn = document.getElementById('flush');
+    const cleanBtn = document.getElementById('clean');
+
+    // Listen for count updates from SW (via offline.js relay)
+    window.addEventListener('ogp:outbox-count', (ev)=>{
+      outboxCount.textContent = ev.detail.count;
+    });
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const fd = new FormData(form);
+      const payload = Object.fromEntries(fd.entries());
+      payload['ogp_json'] = '1';
+
+      // queue to a generic endpoint name used in the codebase
+      await window.OGPOffline.queuePost('/server/ogp_submit_rt.php', payload);
+      window.alert('Queued! Toggle offline/online and hit "Request flush" to simulate syncing.');
+    });
+
+    flushBtn.addEventListener('click', ()=>{
+      window.OGPOffline.postToSW({ type:'FLUSH_OUTBOX' });
+    });
+    cleanBtn.addEventListener('click', ()=>{
+      window.OGPOffline.postToSW({ type:'CLEAN_OLD_CACHES' });
+    });
+  })();
+  </script>
+</body>
+</html>

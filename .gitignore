@@ -1,0 +1,20 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / build caches
+node_modules/
+dist/
+build/
+
+# PHP vendor (if you add composer)
+vendor/
+
+# Logs
+*.log
+
+# Zips & artifacts
+*.zip
+*.tar
